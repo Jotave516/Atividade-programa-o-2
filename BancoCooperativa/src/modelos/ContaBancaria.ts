@@ -7,11 +7,9 @@ import { TetoDiarioExcedidoException } from "../erros/TetoDiarioExcedido";
 import type { Correntista } from "./Correntista";
 
 export class ContaBancaria {
-    // ENCAPSULAMENTO: saldo e trava só mudam por meio dos métodos.
     private saldo: number;
     private travada = false;
 
-    // ASSOCIAÇÃO 0..*: a conta guarda as retiradas realizadas.
     public registro: Retirada[] = [];
 
     constructor(
@@ -20,7 +18,6 @@ export class ContaBancaria {
         public dataCriacao: Date,
         saldoAbertura: number,
         public tetoDiario: number,
-        // ASSOCIAÇÃO: toda conta pertence a um correntista.
         public correntista: Correntista
     ) {
         this.saldo = saldoAbertura;
@@ -46,7 +43,6 @@ export class ContaBancaria {
         this.saldo += quantia;
     }
 
-    // Soma só as retiradas feitas hoje.
     private totalRetiradoHoje(): number {
         const hoje = new Date().toDateString();
         return this.registro
@@ -74,7 +70,6 @@ export class ContaBancaria {
             this.registro.push(retirada);
             return retirada;
         } catch (falha) {
-            // Avisa o correntista pelo meioAviso dele (a ContaBancaria não sabe qual é) e repassa o falha.
             if (falha instanceof FalhaRetirada) {
                 this.correntista.meioAviso.avisar(this.correntista, falha.message);
             }
